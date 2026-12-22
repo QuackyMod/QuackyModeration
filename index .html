@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quacky Moderation</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root {
+  --bg: #050204;
+  --panel: #12080c;
+  --panel-2: #190910;
+  --line: #3a1620;
+  --red: #ff2d55;
+  --red-2: #ff6b88;
+  --text: #f6eef0;
+  --mute: #b4a0a6;
+}
+html[data-theme="christmas"] {
+  --bg: #040d09;
+  --panel: #091a13;
+  --panel-2: #10261d;
+  --line: #1d4a36;
+  --red: #e63946;
+  --red-2: #4ade80;
+  --text: #f3faf6;
+  --mute: #a6c4b5;
+}
+html[data-theme="halloween"] {
+  --bg: #09050e;
+  --panel: #160b22;
+  --panel-2: #211033;
+  --line: #462169;
+  --red: #ff6a00;
+  --red-2: #c084fc;
+  --text: #f8f3ff;
+  --mute: #c2b2d6;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(900px 500px at 50% -10%, color-mix(in srgb, var(--red) 28%, transparent), transparent 70%), var(--bg);
+  color: var(--text);
+  font: 400 16px/1.6 Inter, system-ui, sans-serif;
+}
+h1, h2, h3, .brand {
+  font-family: "Bricolage Grotesque", Inter, system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 5vw;
+  max-width: 1100px;
+  margin: auto;
+}
+.brand {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--red);
+  margin-right: auto;
+}
+.wrap {
+  max-width: 1100px;
+  margin: 24px auto;
+  padding: 0 5vw;
+}
+.view[hidden] {
+  display: none;
+}
+.hero {
+  text-align: center;
+  padding: 56px 16px 24px;
+}
+.hero h1 {
+  font-size: clamp(38px, 7vw, 72px);
+  font-weight: 800;
+  line-height: 1.06;
+}
+.hero em {
+  font-style: normal;
+  color: var(--red);
+}
+.hero p {
+  max-width: 580px;
+  margin: 18px auto 26px;
+  color: var(--mute);
+  font-size: 18px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(180deg, var(--red), #b61237);
+  color: #fff;
+  border: 1px solid var(--red-2);
+  border-radius: 12px;
+  padding: 12px 24px;
+  font: 600 15px Inter, sans-serif;
+  cursor: pointer;
+  text-decoration: none;
+}
+.btn:hover {
+  filter: brightness(1.1);
+}
+.btn.ghost {
+  background: var(--panel);
+  border-color: var(--line);
+  color: var(--text);
+}
+.btn.sm {
+  padding: 8px 15px;
+  font-size: 13px;
+  border-radius: 10px;
+}
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.panel {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 22px;
+  background: linear-gradient(160deg, var(--panel-2), var(--panel));
+  margin-bottom: 16px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+input, select, textarea {
+  width: 100%;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font: inherit;
+}
+textarea {
+  min-height: 76px;
+}
+.field {
+  margin-bottom: 12px;
+}
+label {
+  display: block;
+  font-size: 13px;
+  color: var(--mute);
+  margin-bottom: 5px;
+}
+.list {
+  display: grid;
+  gap: 10px;
+}
+.row-box {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: color-mix(in srgb, var(--bg) 75%, var(--panel));
+}
+.empty {
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  padding: 18px;
+  text-align: center;
+  color: var(--mute);
+}
+.themes {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.theme-btn.active {
+  border-color: var(--red);
+  background: color-mix(in srgb, var(--red) 20%, var(--panel));
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+th, td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+th {
+  color: var(--mute);
+}
+</style>
+</head>
+<body>
+<!-- Top navigation bar -->
+<nav>
+  <span class="brand">quacky moderation</span>
+  <a class="btn sm" href="https://discord.com/oauth2/authorize?client_id=1584691960705187912&amp;permissions=8&amp;integration_type=0&amp;scope=applications.commands+bot" target="_blank" rel="noopener">Add to Discord</a>
+</nav>
+
+<main class="wrap">
+  <!-- First page with a single button to open the second page -->
+  <section id="page1" class="view">
+    <div class="hero">
+      <h1>Quacky <em>Moderation</em></h1>
+      <p>Discord staff management, infractions, promotions, tickets, Roblox verification and ER:LC controls.</p>
+      <button type="button" class="btn" id="openSecondPageBtn">Open Second Page</button>
+    </div>
+  </section>
+
+  <!-- Second page view -->
+  <section id="page2" class="view" hidden>
+    <div class="top-bar">
+      <div>
+        <h2>Quacky Moderation — Second Page</h2>
+        <p style="margin:4px 0 0;color:var(--mute)">Commands, Link Roblox &amp; Discord Profiles, Servers DB, Reviews &amp; Ideas, and Owner Portal.</p>
+      </div>
+      <button type="button" class="btn sm ghost" id="backToPage1Btn">Back to First Page</button>
+    </div>
+
+    <div class="panel">
+      <h3>Commands</h3>
+      <input id="cmdSearch" placeholder="Search commands..." style="margin:10px 0 12px">
+      <div id="cmdList" class="list"></div>
+    </div>
+
+    <div class="grid">
+      <div class="panel">
+        <h3>Link Roblox</h3>
+        <p style="color:var(--mute);font-size:14px">Link through the bot and view Discord profile details only.</p>
+        <div class="field">
+          <label for="rbxName">Roblox Username</label>
+          <input id="rbxName" placeholder="Enter Roblox username">
+        </div>
+        <button type="button" class="btn sm" id="syncTestBtn">Simulate Bot Sync</button>
+        <div id="linkedList" class="list" style="margin-top:12px"></div>
+      </div>
+
+      <div class="panel">
+        <h3>Servers Database</h3>
+        <p style="color:var(--mute);font-size:14px">Starts empty until the bot is added to a server.</p>
+        <div id="serversList" class="list"></div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="panel">
+        <h3>Reviews &amp; Ideas</h3>
+        <form id="reviewForm">
+          <div class="field">
+            <label for="revAuthor">Name</label>
+            <input id="revAuthor" placeholder="Your name" required>
+          </div>
+          <div class="field">
+            <label for="revText">Review or Idea</label>
+            <textarea id="revText" placeholder="Share feedback or a feature idea..." required></textarea>
+          </div>
+          <button type="submit" class="btn sm">Post</button>
+        </form>
+        <div id="reviewsList" class="list" style="margin-top:12px"></div>
+      </div>
+
+      <div class="panel">
+        <h3>Owner Portal</h3>
+        <div id="ownerLockBox">
+          <form id="ownerForm">
+            <div class="field">
+              <label for="ownerPassword">Password</label>
+              <input id="ownerPassword" type="password" placeholder="Enter owner password" required>
+            </div>
+            <button type="submit" class="btn sm">Unlock</button>
+            <div id="ownerErr" style="color:var(--red-2);font-size:13px;margin-top:6px"></div>
+          </form>
+        </div>
+
+        <div id="ownerPanel" hidden>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <strong>Global Theme</strong>
+            <button type="button" class="btn sm ghost" id="lockOwnerBtn">Lock</button>
+          </div>
+          <div class="themes" style="margin-bottom:14px">
+            <button type="button" class="btn sm ghost theme-btn active" data-theme="normal">Normal</button>
+            <button type="button" class="btn sm ghost theme-btn" data-theme="christmas">Christmas</button>
+            <button type="button" class="btn sm ghost theme-btn" data-theme="halloween">Halloween</button>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <strong>Daily Bot Usage</strong>
+            <button type="button" class="btn sm ghost" id="addUsageBtn">+1 Today</button>
+          </div>
+          <div id="usageSummary" style="font-size:14px;color:var(--mute);margin-bottom:12px"></div>
+          <strong>Site Viewers</strong>
+          <div style="overflow-x:auto;margin-top:6px;margin-bottom:12px">
+            <table><thead><tr><th>Session</th><th>Time</th></tr></thead><tbody id="viewersRows"></tbody></table>
+          </div>
+          <strong>Link-Open IPs</strong>
+          <div style="overflow-x:auto;margin-top:6px">
+            <table><thead><tr><th>IP</th><th>Time</th></tr></thead><tbody id="ipRows"></tbody></table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function() {
+  const KEY = "quacky_two_page_v1";
+  const OWNER_PASS = "Oppor45";
+  const CMDS = [
+    ["/infract", "Give a member an infraction"],
+    ["/infractions", "View a member's infractions"],
+    ["/void", "Void an infraction case"],
+    ["/promote", "Promote a member and assign a role"],
+    ["/history", "Full infraction, promotion and note history"],
+    ["/check", "Run a member check"],
+    ["/note", "Add a private staff note"],
+    ["/kick", "Kick a member"],
+    ["/ban", "Ban a member"],
+    ["/timeout", "Time a member out"],
+    ["/purge", "Delete recent messages"],
+    ["/announce", "Send an announcement card"],
+    ["/erlc setkey", "Set ER:LC Server-Key"],
+    ["/erlc status", "Show live ER:LC status"],
+    ["/erlc players", "List active ER:LC players"],
+    ["/erlc command", "Run an ER:LC server command"],
+    ["/setup", "Configure channels, roles, Roblox and banner"],
+    ["/verifypanel", "Post the Verify button"],
+    ["/ticketpanel", "Post the support ticket panel"],
+    ["/help", "List bot commands"]
+  ];
+
+  let state = {
+    theme: "normal",
+    servers: [],
+    linked: [],
+    usageToday: 0,
+    viewers: [],
+    ips: [],
+    reviews: []
+  };
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (saved) state = Object.assign(state, saved);
+  } catch (err) {
+    console.error("Failed to load saved state:", err);
+  }
+
+  let unlocked = false;
+
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+    } catch (err) {
+      console.error("Failed to save state:", err);
+    }
+  }
+
+  function applyTheme(t) {
+    state.theme = ["normal", "christmas", "halloween"].includes(t) ? t : "normal";
+    document.documentElement.setAttribute("data-theme", state.theme);
+    document.querySelectorAll(".theme-btn").forEach(b => {
+      b.classList.toggle("active", b.getAttribute("data-theme") === state.theme);
+    });
+    save();
+  }
+
+  function showPage(n) {
+    document.getElementById("page1").hidden = (n !== 1);
+    document.getElementById("page2").hidden = (n !== 2);
+    window.scrollTo(0, 0);
+  }
+
+  document.getElementById("openSecondPageBtn").onclick = () => showPage(2);
+  document.getElementById("backToPage1Btn").onclick = () => showPage(1);
+
+  const params = new URLSearchParams(location.search);
+  const ipParam = params.get("ip");
+  if (ipParam) state.ips.unshift({ ip: ipParam, time: new Date().toLocaleString() });
+  state.viewers.unshift({ session: "V-" + Math.random().toString(36).slice(2, 6).toUpperCase(), time: new Date().toLocaleString() });
+  state.viewers = state.viewers.slice(0, 20);
+  state.ips = state.ips.slice(0, 20);
+  save();
+
+  window.QuackyModBridge = {
+    ingest(ev) {
+      if (!ev) return;
+      if (ev.type === "GUILD_JOIN" && ev.guild && !state.servers.some(s => s.id === String(ev.guild.id))) {
+        state.servers.unshift({ id: String(ev.guild.id), name: String(ev.guild.name || "Server") });
+      }
+      if (ev.type === "ACCOUNT_LINKED" && ev.discord) {
+        state.linked.unshift({
+          id: String(ev.discord.id),
+          username: String(ev.discord.username || "user"),
+          displayName: String(ev.discord.displayName || "Member")
+        });
+      }
+      if (ev.type === "DAILY_USAGE") state.usageToday += Number(ev.count || 1);
+      if (ev.type === "LINK_OPEN" && ev.ip) state.ips.unshift({ ip: String(ev.ip), time: new Date().toLocaleString() });
+      save();
+      render();
+    }
+  };
+
+  function render() {
+    const q = (document.getElementById("cmdSearch").value || "").trim().toLowerCase();
+    const filteredCmds = CMDS.filter(c => (c[0] + " " + c[1]).toLowerCase().includes(q));
+    document.getElementById("cmdList").innerHTML = filteredCmds.length
+      ? filteredCmds.map(c => `<div class="row-box"><strong style="color:var(--red)">${c[0]}</strong> — <span style="color:var(--mute)">${c[1]}</span></div>`).join("")
+      : `<div class="empty">No matching commands.</div>`;
+
+    document.getElementById("linkedList").innerHTML = state.linked.length
+      ? state.linked.map(a => `<div class="row-box"><strong>${a.displayName}</strong> <span style="color:var(--mute)">@${a.username} (${a.id})</span></div>`).join("")
+      : `<div class="empty">No linked Discord accounts yet.</div>`;
+
+    document.getElementById("serversList").innerHTML = state.servers.length
+      ? state.servers.map(s => `<div class="row-box"><strong>${s.name}</strong> <span style="color:var(--mute)">ID: ${s.id}</span></div>`).join("")
+      : `<div class="empty">No servers in database yet.</div>`;
+
+    document.getElementById("reviewsList").innerHTML = state.reviews.length
+      ? state.reviews.map(r => `<div class="row-box"><strong>${r.author}</strong><p style="margin:4px 0 0;color:var(--mute)">${r.text}</p></div>`).join("")
+      : `<div class="empty">No reviews or ideas posted yet.</div>`;
+
+    document.getElementById("ownerLockBox").hidden = unlocked;
+    document.getElementById("ownerPanel").hidden = !unlocked;
+    if (unlocked) {
+      document.getElementById("usageSummary").textContent = `Today's uses: ${state.usageToday} · Servers: ${state.servers.length} · Viewers: ${state.viewers.length} · IPs: ${state.ips.length}`;
+      document.getElementById("viewersRows").innerHTML = state.viewers.slice(0, 8).map(v => `<tr><td>${v.session}</td><td>${v.time}</td></tr>`).join("");
+      document.getElementById("ipRows").innerHTML = state.ips.length
+        ? state.ips.slice(0, 8).map(i => `<tr><td>${i.ip}</td><td>${i.time}</td></tr>`).join("")
+        : `<tr><td colspan="2" style="color:var(--mute)">No IPs logged yet.</td></tr>`;
+    }
+  }
+
+  document.getElementById("cmdSearch").oninput = render;
+  document.getElementById("syncTestBtn").onclick = () => {
+    const n = state.servers.length + 1;
+    window.QuackyModBridge.ingest({ type: "GUILD_JOIN", guild: { id: String(1400000000000000000 + n), name: "Connected Server #" + n } });
+    window.QuackyModBridge.ingest({ type: "ACCOUNT_LINKED", discord: { id: String(900000000000000000 + n), username: "user_" + n, displayName: "User " + n } });
+    window.QuackyModBridge.ingest({ type: "DAILY_USAGE", count: 1 });
+  };
+  document.getElementById("reviewForm").onsubmit = e => {
+    e.preventDefault();
+    const author = document.getElementById("revAuthor").value.trim();
+    const text = document.getElementById("revText").value.trim();
+    if (!author || !text) return;
+    state.reviews.unshift({ author, text });
+    save();
+    e.target.reset();
+    render();
+  };
+  document.getElementById("ownerForm").onsubmit = e => {
+    e.preventDefault();
+    if (document.getElementById("ownerPassword").value === OWNER_PASS) {
+      unlocked = true;
+      document.getElementById("ownerErr").textContent = "";
+      document.getElementById("ownerPassword").value = "";
+      render();
+    } else {
+      document.getElementById("ownerErr").textContent = "Wrong password.";
+    }
+  };
+  document.getElementById("lockOwnerBtn").onclick = () => {
+    unlocked = false;
+    render();
+  };
+  document.querySelectorAll(".theme-btn").forEach(b => {
+    b.onclick = () => applyTheme(b.getAttribute("data-theme"));
+  });
+  document.getElementById("addUsageBtn").onclick = () => {
+    window.QuackyModBridge.ingest({ type: "DAILY_USAGE", count: 1 });
+  };
+
+  applyTheme(state.theme);
+  render();
+})();
+</script>
+</body>
+</html>
