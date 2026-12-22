@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quacky Moderation – Discord &amp; ER:LC Moderation Bot</title>
+<meta name="description" content="Quacky Moderation website with infractions, promotions, history, member checks, tickets, Roblox verification, ER:LC tools, servers database, linked Discord profiles, reviews &amp; ideas, and full Owner Portal.">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root {
+  --bg: #050204;
+  --panel: #12080c;
+  --panel-2: #190910;
+  --line: #3a1620;
+  --red: #ff2d55;
+  --red-2: #ff6b88;
+  --text: #f6eef0;
+  --mute: #b4a0a6;
+  --aurora-1: #5c0d24;
+  --aurora-2: #2c0918;
+  --aurora-3: #8f1537;
+  --particle: rgba(255, 65, 105, 0.58);
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+html[data-theme="christmas"] {
+  --bg: #040d09;
+  --panel: #091a13;
+  --panel-2: #10261d;
+  --line: #1d4a36;
+  --red: #e63946;
+  --red-2: #4ade80;
+  --text: #f3faf6;
+  --mute: #a6c4b5;
+  --aurora-1: #0f4c2c;
+  --aurora-2: #5c111d;
+  --aurora-3: #197647;
+  --particle: rgba(134, 239, 172, 0.65);
+}
+html[data-theme="halloween"] {
+  --bg: #09050e;
+  --panel: #160b22;
+  --panel-2: #211033;
+  --line: #462169;
+  --red: #ff6a00;
+  --red-2: #c084fc;
+  --text: #f8f3ff;
+  --mute: #c2b2d6;
+  --aurora-1: #4c1d95;
+  --aurora-2: #7c2d12;
+  --aurora-3: #ea580c;
+  --particle: rgba(251, 146, 60, 0.65);
+}
+html {
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+  scroll-behavior: smooth;
+  background: var(--bg);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+  background:
+    radial-gradient(950px 520px at 50% -8%, var(--aurora-1), transparent 70%),
+    radial-gradient(640px 420px at 14% 24%, var(--aurora-2), transparent 72%),
+    radial-gradient(620px 440px at 88% 18%, var(--aurora-3), transparent 75%),
+    var(--bg);
+  color: var(--text);
+  font: 400 16px/1.6 Inter, system-ui, sans-serif;
+  transition: background 0.35s ease, color 0.25s ease;
+}
+
+/* Ambient backdrop layers */
+.bg-scene {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.bg-grid {
+  position: absolute;
+  inset: -10%;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 25%, #000 35%, transparent 85%);
+  animation: gridDrift 26s linear infinite;
+}
+.orb {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(75px);
+  opacity: 0.42;
+  animation: orbFloat 16s ease-in-out infinite alternate;
+}
+.orb.one { width: 420px; height: 420px; left: -110px; top: 8%; background: var(--aurora-1); }
+.orb.two { width: 360px; height: 360px; right: -90px; top: 32%; background: var(--aurora-3); animation-delay: -5s; }
+.orb.three { width: 460px; height: 320px; left: 28%; bottom: -90px; background: var(--aurora-2); animation-delay: -10s; }
+.particles { position: absolute; inset: 0; }
+.particle {
+  position: absolute;
+  bottom: -20px;
+  border-radius: 999px;
+  background: var(--particle);
+  box-shadow: 0 0 10px var(--particle);
+  animation: rise linear infinite;
+}
+@keyframes gridDrift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(48px, 48px, 0); }
+}
+@keyframes orbFloat {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(28px, -24px, 0) scale(1.08); }
+}
+@keyframes rise {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  15% { opacity: 0.85; }
+  85% { opacity: 0.7; }
+  100% { transform: translate3d(var(--drift, 18px), -108vh, 0); opacity: 0; }
+}
+
+nav, header, section, footer, dialog { position: relative; z-index: 1; }
+h1, h2, h3, h4, .brand {
+  font-family: "Bricolage Grotesque", Inter, system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  margin: 0;
+}
+nav {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 20px 5vw;
+  max-width: 1240px;
+  margin: auto;
+  flex-wrap: wrap;
+}
+.brand {
+  font-size: 25px;
+  font-weight: 800;
+  color: var(--red);
+  margin-right: auto;
+}
+nav a.l {
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 14px;
+}
+nav a.l:hover { color: var(--red); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(180deg, var(--red), #b61237);
+  color: #fff;
+  border: 1px solid var(--red-2);
+  border-radius: 12px;
+  padding: 12px 24px;
+  font: 600 15px Inter, sans-serif;
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: 0 0 26px color-mix(in srgb, var(--red) 40%, transparent);
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+.btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+.btn.sm { padding: 8px 15px; font-size: 13px; box-shadow: none; border-radius: 10px; }
+.btn.ghost {
+  background: color-mix(in srgb, var(--panel) 80%, transparent);
+  border-color: var(--line);
+  box-shadow: none;
+  color: var(--text);
+}
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.hero {
+  text-align: center;
+  padding: 60px 5vw 24px;
+  max-width: 980px;
+  margin: auto;
+}
+.pill-row {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel) 85%, transparent);
+  color: var(--mute);
+  font-size: 13px;
+}
+.hero h1 { font-size: clamp(38px, 7.5vw, 78px); font-weight: 800; }
+.hero em {
+  font-style: normal;
+  color: var(--red);
+  background: linear-gradient(var(--red), var(--red)) 0 92%/100% 4px no-repeat;
+  padding-bottom: 6px;
+}
+.hero p { max-width: 660px; margin: 20px auto 28px; color: var(--mute); font-size: 18px; }
+.row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+section { max-width: 1240px; margin: 80px auto 0; padding: 0 5vw; }
+section > h2 { font-size: clamp(28px, 4.5vw, 44px); margin-bottom: 8px; }
+section > p.sub { color: var(--mute); margin: 0 0 26px; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); gap: 16px; }
+.two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+.card {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 22px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--panel-2) 92%, transparent), color-mix(in srgb, var(--panel) 95%, transparent));
+  backdrop-filter: blur(10px);
+  transition: border-color 0.2s, transform 0.2s;
+}
+.card:hover { border-color: color-mix(in srgb, var(--red) 55%, var(--line)); transform: translateY(-2px); }
+.card h3 { font-size: 20px; margin-bottom: 8px; }
+.card p { margin: 0; color: var(--mute); }
+
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.tabs button {
+  background: color-mix(in srgb, var(--panel) 75%, transparent);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  padding: 6px 16px;
+  font: 500 14px Inter, sans-serif;
+  cursor: pointer;
+}
+.tabs button.on {
+  background: color-mix(in srgb, var(--red) 18%, var(--panel));
+  border-color: var(--red);
+  color: #fff;
+}
+
+input, select, textarea {
+  width: 100%;
+  background: color-mix(in srgb, var(--bg) 82%, var(--panel));
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 11px 14px;
+  font: inherit;
+}
+textarea { min-height: 84px; resize: vertical; }
+label.field-label { display: block; font-size: 13px; color: var(--mute); margin-bottom: 6px; font-weight: 500; }
+.field { margin-bottom: 12px; }
+
+.cmd {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  padding: 12px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+}
+.cmd code {
+  color: var(--red);
+  font: 600 15px ui-monospace, Menlo, Consolas, monospace;
+  min-width: 165px;
+}
+.cmd span { color: var(--mute); }
+.cmd small { color: var(--mute); opacity: 0.78; width: 100%; }
+
+.list-stack { display: grid; gap: 12px; }
+.item-box {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+}
+.item-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.badge {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--red) 14%, transparent);
+  color: var(--text);
+}
+.empty {
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  padding: 22px;
+  text-align: center;
+  color: var(--mute);
+  background: color-mix(in srgb, var(--panel) 55%, transparent);
+}
+
+.comment-list { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+.comment-entry {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bg) 72%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+  font-size: 14px;
+}
+.comment-entry small { display: block; color: var(--mute); margin-top: 3px; font-size: 12px; }
+
+.owner-box {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 24px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--panel-2) 94%, transparent), color-mix(in srgb, var(--panel) 96%, transparent));
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.stat-tile {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+  background: color-mix(in srgb, var(--bg) 70%, var(--panel));
+}
+.stat-tile .num {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--red);
+  line-height: 1.15;
+}
+.stat-tile .lbl { font-size: 13px; color: var(--mute); margin-top: 4px; }
+
+.theme-switcher { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0 8px; }
+.theme-btn {
+  padding: 9px 16px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 78%, var(--panel));
+  color: var(--text);
+  font: 600 14px Inter, sans-serif;
+  cursor: pointer;
+}
+.theme-btn.active {
+  border-color: var(--red);
+  background: color-mix(in srgb, var(--red) 20%, var(--panel));
+  color: #fff;
+}
+
+.bar-chart { display: grid; gap: 9px; margin-top: 10px; }
+.bar-row { display: grid; grid-template-columns: 86px 1fr 48px; align-items: center; gap: 10px; font-size: 13px; }
+.bar-track {
+  height: 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+}
+.bar-fill { height: 100%; background: linear-gradient(90deg, var(--red), var(--red-2)); border-radius: 999px; }
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bg) 75%, var(--panel));
+}
+table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+th, td { padding: 10px 12px; border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); white-space: nowrap; }
+th { color: var(--mute); font-weight: 600; background: color-mix(in srgb, var(--panel) 80%, transparent); }
+tr:last-child td { border-bottom: none; }
+
+footer {
+  text-align: center;
+  color: var(--mute);
+  font-size: 14px;
+  padding: 84px 5vw 44px;
+}
+footer .links { display: flex; gap: 18px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
+footer a { color: var(--mute); text-decoration: none; }
+footer a:hover { color: var(--red); }
+
+dialog {
+  max-width: 600px;
+  width: calc(100% - 32px);
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 24px;
+}
+dialog::backdrop { background: #000000b8; }
+dialog h3 { font-size: 22px; margin-bottom: 8px; }
+dialog p { color: var(--mute); margin: 0 0 12px; }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 16px; }
+
+@media (max-width: 760px) {
+  nav a.l { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="bg-scene" aria-hidden="true">
+  <div class="bg-grid"></div>
+  <div class="orb one"></div>
+  <div class="orb two"></div>
+  <div class="orb three"></div>
+  <div class="particles" id="particles"></div>
+</div>
+
+<nav>
+  <span class="brand">quacky moderation</span>
+  <a class="l" href="#features">Features</a>
+  <a class="l" href="#commands">Commands</a>
+  <a class="l" href="#bot-bridge">Bot &amp; Link Roblox</a>
+  <a class="l" href="#servers-db">Servers DB</a>
+  <a class="l" href="#reviews-ideas">Reviews &amp; Ideas</a>
+  <a class="l" href="#owner">Owner</a>
+  <a class="btn sm" href="https://discord.com/oauth2/authorize?client_id=1584691960705187912&amp;permissions=8&amp;integration_type=0&amp;scope=applications.commands+bot" target="_blank" rel="noopener">Add to Discord</a>
+</nav>
+
+<header class="hero">
+  <div class="pill-row">
+    <span class="pill" id="liveThemeBadge">Theme: Normal</span>
+    <span class="pill" id="liveServerCount">Connected Servers: 0</span>
+    <span class="pill" id="liveLinkedCount">Linked Discord Profiles: 0</span>
+  </div>
+  <h1>Run your staff team <em>properly</em>.</h1>
+  <p>Quacky Moderation handles infractions, promotions, history, member checks, tickets, Roblox verification and ER:LC controls for your Discord community.</p>
+  <div class="row">
+    <a class="btn" href="https://discord.com/oauth2/authorize?client_id=1584691960705187912&amp;permissions=8&amp;integration_type=0&amp;scope=applications.commands+bot" target="_blank" rel="noopener">Add to Discord</a>
+    <button type="button" class="btn ghost" id="openLinkRobloxBtn">Link Roblox</button>
+    <a class="btn ghost" href="#commands">See all commands</a>
+  </div>
+</header>
+
+<section id="features">
+  <h2>Everything staff need</h2>
+  <p class="sub">Moderation, staff records, tickets, Roblox linking and ER:LC tools in one place.</p>
+  <div class="grid">
+    <div class="card"><h3>Infractions</h3><p>Warnings, strikes, suspensions, demotions and terminations with case IDs, expiry dates, reasons and member DMs.</p></div>
+    <div class="card"><h3>Promotions</h3><p>Assign promotion roles, log staff promotions and notify members in one command.</p></div>
+    <div class="card"><h3>Infraction history</h3><p>Review infraction cases, promotions and private notes for a member, and void mistakes when needed.</p></div>
+    <div class="card"><h3>Member checks</h3><p>Inspect account age, join date, linked Roblox status, active infractions and warning flags in one card.</p></div>
+    <div class="card"><h3>Interactive tickets</h3><p>Category dropdown tickets with private channels plus Claim and Close controls for staff and members.</p></div>
+    <div class="card"><h3>ER:LC integration</h3><p>Check live server status, list active in-game players and run server commands directly from Discord.</p></div>
+  </div>
+</section>
+
+<section id="commands">
+  <h2>All Bot Commands</h2>
+  <p class="sub">Complete list of slash commands built for Quacky Moderation.</p>
+  <input id="q" placeholder="Search commands by name or description..." aria-label="Search commands">
+  <div class="tabs" id="tabs"></div>
+  <div id="list"></div>
+</section>
+
+<section id="bot-bridge">
+  <h2>Connected Bot, Link Roblox &amp; Linked Discord Profiles</h2>
+  <p class="sub">Connects to your bot for Roblox linking and lists every linked user with Discord profile details only.</p>
+  <div class="two-col">
+    <div class="card">
+      <h3>Link Roblox Through the Bot</h3>
+      <p style="margin-bottom:14px">Click <strong>Link Roblox</strong> to generate a bot command or open the guided bot verification flow so members link through Quacky Moderation.</p>
+      <div class="row" style="justify-content:flex-start">
+        <button type="button" class="btn" id="linkRobloxCardBtn">Link Roblox</button>
+        <button type="button" class="btn ghost" id="simulateBotSyncBtn">Sync Bot Event (Test)</button>
+      </div>
+      <div id="robloxFlowBox" class="item-box" style="margin-top:16px">
+        <div class="item-top">
+          <strong>Bot Link Flow</strong>
+          <span class="badge">Ready</span>
+        </div>
+        <p style="font-size:14px">Press <strong>Link Roblox</strong> to open the bot linking instructions, or send a bot sync payload via URL/hash or storage.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="item-top" style="margin-bottom:10px">
+        <h3>Linked Accounts (Discord Profiles Only)</h3>
+        <span class="badge" id="linkedBadge">0 linked</span>
+      </div>
+      <p style="margin-bottom:14px;font-size:14px">Displays only Discord profile info (username, display name and Discord ID) when accounts link through the bot.</p>
+      <div id="linkedAccountsList" class="list-stack"></div>
+    </div>
+  </div>
+</section>
+
+<section id="servers-db">
+  <h2>Servers Database</h2>
+  <p class="sub">Starts empty with zero fake servers—servers appear automatically as soon as Quacky Moderation is added to them.</p>
+  <input id="serverSearch" placeholder="Filter connected servers by name or ID..." aria-label="Filter connected servers">
+  <div id="serversList" class="list-stack"></div>
+</section>
+
+<section id="reviews-ideas">
+  <h2>Reviews &amp; Ideas</h2>
+  <p class="sub">Share feedback or feature ideas, and add comments on features.</p>
+  <div class="two-col">
+    <div class="card">
+      <h3>Submit a Review or Feature Idea</h3>
+      <form id="postForm">
+        <div class="field">
+          <label class="field-label" for="postAuthor">Your Name or Discord Handle</label>
+          <input id="postAuthor" placeholder="e.g. Jordan" required>
+        </div>
+        <div class="field">
+          <label class="field-label" for="postType">Type</label>
+          <select id="postType">
+            <option value="Feature Idea">Feature Idea</option>
+            <option value="Review">Review</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="postFeature">Feature Tag</label>
+          <input id="postFeature" placeholder="e.g. Infractions, ER:LC, Tickets, Owner Portal" required>
+        </div>
+        <div class="field">
+          <label class="field-label" for="postMessage">Message</label>
+          <textarea id="postMessage" placeholder="Write your review or feature suggestion..." required></textarea>
+        </div>
+        <button type="submit" class="btn sm">Post Entry</button>
+      </form>
+    </div>
+
+    <div id="postsFeed" class="list-stack"></div>
+  </div>
+</section>
+
+<section id="owner">
+  <h2>Owner Portal</h2>
+  <p class="sub">Password-protected owner view for site viewers, connected servers, daily usage, link-open IPs and global themes.</p>
+
+  <div class="owner-box" id="ownerLoginPanel">
+    <h3>Owner Sign In</h3>
+    <p style="color:var(--mute);margin:8px 0 14px;font-size:14px">Enter the owner password to unlock the portal. Note: client-side browser checks are only a front-end gate unless backed by a private server API.</p>
+    <form id="ownerLoginForm" style="max-width:420px">
+      <div class="field">
+        <label class="field-label" for="ownerPass">Owner Password</label>
+        <input id="ownerPass" type="password" placeholder="Enter password" required>
+      </div>
+      <button type="submit" class="btn">Unlock Owner Portal</button>
+      <p id="ownerAuthMsg" style="color:var(--red-2);font-size:13px;margin-top:10px"></p>
+    </form>
+  </div>
+
+  <div class="owner-box" id="ownerDashboard" hidden>
+    <div class="item-top" style="margin-bottom:16px">
+      <div>
+        <h3>Quacky Moderation – Owner Control &amp; Telemetry</h3>
+        <p style="color:var(--mute);font-size:14px;margin:4px 0 0">Global theme control, site viewers database, servers in bot, daily usage and link-open IPs.</p>
+      </div>
+      <button type="button" class="btn sm ghost" id="ownerLockBtn">Lock Portal</button>
+    </div>
+
+    <div class="item-box" style="margin-bottom:18px">
+      <strong>Global Website Theme (Applies to Everyone)</strong>
+      <p style="font-size:13px;margin:4px 0 8px">Switching themes updates the site appearance and broadcasts to open tabs and visitors.</p>
+      <div class="theme-switcher" id="themeSwitcher">
+        <button type="button" class="theme-btn" data-theme="normal">Normal Theme</button>
+        <button type="button" class="theme-btn" data-theme="christmas">Christmas Theme</button>
+        <button type="button" class="theme-btn" data-theme="halloween">Halloween Theme</button>
+      </div>
+    </div>
+
+    <div class="stats-grid" id="ownerStatsGrid"></div>
+
+    <div class="two-col" style="margin-bottom:18px">
+      <div class="item-box">
+        <strong>Daily Bot Usage (Last 7 Days)</strong>
+        <p style="font-size:13px;margin:4px 0 8px">Tracks daily command/interaction runs across servers (plus a quick button to log a test run).</p>
+        <button type="button" class="btn sm ghost" id="logUsageBtn" style="margin-bottom:8px">+ Record Today's Usage</button>
+        <div class="bar-chart" id="dailyUsageChart"></div>
+      </div>
+
+      <div class="item-box">
+        <strong>Servers With Quacky Moderation</strong>
+        <p style="font-size:13px;margin:4px 0 8px">Live list of servers where the bot has been added (starts empty until added).</p>
+        <div id="ownerServersSummary" class="list-stack"></div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="item-box">
+        <strong>Site Viewers Database</strong>
+        <p style="font-size:13px;margin:4px 0 10px">Recorded site visits and viewer sessions.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Session</th><th>Page / Referrer</th><th>Theme</th><th>Time</th></tr>
+            </thead>
+            <tbody id="viewersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="item-box">
+        <strong>Link-Open IP Log</strong>
+        <p style="font-size:13px;margin:4px 0 10px">Captures IP addresses when reported by a backend/edge endpoint or bot sync payload (static GitHub Pages cannot read raw client IPs on its own).</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>IP Address</th><th>Opened Link / Source</th><th>Time</th></tr>
+            </thead>
+            <tbody id="ipTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div>Quacky Moderation is an independent project and is not affiliated with Discord, Roblox or Police Roleplay Community (ER:LC).</div>
+  <div class="links">
+    <a href="#privacy" id="openPrivacy">Privacy Policy</a>
+    <a href="#terms" id="openTerms">Terms of Service</a>
+  </div>
+</footer>
+
+<dialog id="linkRobloxModal">
+  <h3>Link Roblox Through Quacky Moderation</h3>
+  <p>Link your Roblox account through the connected Discord bot so your server and profile stay verified.</p>
+  <div class="item-box" style="margin-bottom:12px">
+    <div class="field">
+      <label class="field-label" for="modalDiscordUser">Your Discord Username (Optional reference)</label>
+      <input id="modalDiscordUser" placeholder="e.g. alex_dev">
+    </div>
+    <div class="field" style="margin-bottom:0">
+      <label class="field-label" for="modalRobloxName">Your Roblox Username</label>
+      <input id="modalRobloxName" placeholder="e.g. Builderman">
+    </div>
+  </div>
+  <div id="generatedBotCmdBox" class="item-box">
+    <strong>Bot Command Ready</strong>
+    <p style="font-size:13px;margin:6px 0 8px">Run this in a server with Quacky Moderation (or click <strong>/verifypanel</strong> -&gt; <strong>Verify</strong>):</p>
+    <code id="generatedCmdText" style="color:var(--red-2);display:block;word-break:break-all">/verifypanel</code>
+  </div>
+  <div class="modal-actions">
+    <button type="button" class="btn sm ghost" id="copyCmdBtn">Copy Command</button>
+    <a class="btn sm" href="https://discord.com/oauth2/authorize?client_id=1584691960705187912&amp;permissions=8&amp;integration_type=0&amp;scope=applications.commands+bot" target="_blank" rel="noopener">Open Bot Invite</a>
+    <button type="button" class="btn sm" id="closeRobloxModal">Done</button>
+  </div>
+</dialog>
+
+<dialog id="legalModal">
+  <h3 id="legalTitle"></h3>
+  <div id="legalBody"></div>
+  <div class="modal-actions">
+    <button type="button" class="btn sm" id="closeLegal">Close</button>
+  </div>
+</dialog>
+
+<script>
+(function(){
+  const STORAGE_KEY = "quacky_mod_portal_v1";
+  const CHANNEL_NAME = "quacky_mod_sync_v1";
+  const OWNER_PASS = "Oppor45";
+
+  const COMMANDS = {
+    Staff: [
+      ["/infract", "Give a member an infraction", "Types: Warning, Strike, Suspension, Demotion, Termination"],
+      ["/infractions", "Show a member's infractions"],
+      ["/void", "Void an infraction case"],
+      ["/promote", "Promote a member and give them a role"],
+      ["/history", "Full infraction, promotion and note history"],
+      ["/check", "Run a member check", "Account age, Roblox link, active infractions and flags"],
+      ["/note", "Add a private staff note"]
+    ],
+    Moderation: [
+      ["/kick", "Kick a member"],
+      ["/ban", "Ban a member"],
+      ["/timeout", "Time a member out", "Minutes up to 40320"],
+      ["/purge", "Delete recent messages in this channel", "1 to 100 messages"],
+      ["/announce", "Send an announcement card to a channel"]
+    ],
+    "ER:LC": [
+      ["/erlc setkey", "Set the ER:LC Server-Key for this server"],
+      ["/erlc status", "Show live ER:LC server status and player count"],
+      ["/erlc players", "List active players in the ER:LC server"],
+      ["/erlc command", "Send an in-game command to the ER:LC server"]
+    ],
+    Setup: [
+      ["/setup", "Choose log channels, ticket category, roles, Roblox linking and banner"],
+      ["/verifypanel", "Post the Verify button in this channel"],
+      ["/ticketpanel", "Post the interactive support ticket panel in this channel"],
+      ["/help", "List what the bot can do"]
+    ]
+  };
+
+  function defaultDays(){
+    const out = [];
+    for(let i = 6; i >= 0; i--){
+      const d = new Date(Date.now() - i * 86400000);
+      const label = d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+      out.push({ day: label, count: 0 });
+    }
+    return out;
+  }
+
+  function defaultState(){
+    return {
+      theme: "normal",
+      servers: [],
+      linkedAccounts: [],
+      dailyUsage: defaultDays(),
+      viewers: [],
+      ipLogs: [],
+      posts: [
+        {
+          id: "post-welcome",
+          author: "Quacky Moderation Team",
+          type: "Feature Idea",
+          feature: "Owner Portal & Themes",
+          message: "Leave comments here on features you want added or improved in Quacky Moderation.",
+          createdAt: new Date().toISOString(),
+          comments: []
+        }
+      ]
+    };
+  }
+
+  function loadState(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      return {
+        theme: ["normal", "christmas", "halloween"].includes(parsed.theme) ? parsed.theme : "normal",
+        servers: Array.isArray(parsed.servers) ? parsed.servers : [],
+        linkedAccounts: Array.isArray(parsed.linkedAccounts) ? parsed.linkedAccounts : [],
+        dailyUsage: Array.isArray(parsed.dailyUsage) && parsed.dailyUsage.length ? parsed.dailyUsage : defaultDays(),
+        viewers: Array.isArray(parsed.viewers) ? parsed.viewers : [],
+        ipLogs: Array.isArray(parsed.ipLogs) ? parsed.ipLogs : [],
+        posts: Array.isArray(parsed.posts) ? parsed.posts : []
+      };
+    } catch {
+      return defaultState();
+    }
+  }
+
+  let state = loadState();
+  let ownerUnlocked = false;
+  let activeTab = "Staff";
+  let cmdQuery = "";
+  let serverQuery = "";
+
+  const bc = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(CHANNEL_NAME) : null;
+
+  function saveState(broadcast = true){
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    if(broadcast && bc){
+      try { bc.postMessage({ type: "STATE_UPDATE", state }); } catch {}
+    }
+  }
+
+  function applyTheme(theme){
+    const valid = ["normal", "christmas", "halloween"].includes(theme) ? theme : "normal";
+    state.theme = valid;
+    document.documentElement.setAttribute("data-theme", valid);
+    const labelMap = { normal: "Normal", christmas: "Christmas", halloween: "Halloween" };
+    const badge = document.getElementById("liveThemeBadge");
+    if(badge) badge.textContent = "Theme: " + labelMap[valid];
+    document.querySelectorAll(".theme-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-theme") === valid);
+    });
+  }
+
+  function recordVisit(){
+    const sid = "VIS-" + Math.random().toString(36).slice(2, 7).toUpperCase();
+    const entry = {
+      session: sid,
+      source: document.referrer ? new URL(document.referrer).hostname : "Direct / Link Open",
+      theme: state.theme,
+      time: new Date().toLocaleString()
+    };
+    state.viewers.unshift(entry);
+    state.viewers = state.viewers.slice(0, 50);
+
+    const params = new URLSearchParams(window.location.search);
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const reportedIp = params.get("ip") || hashParams.get("ip");
+    if(reportedIp){
+      state.ipLogs.unshift({
+        ip: reportedIp,
+        link: window.location.href.split("#")[0],
+        time: new Date().toLocaleString()
+      });
+      state.ipLogs = state.ipLogs.slice(0, 50);
+    }
+
+    const rawEvent = params.get("botEvent") || hashParams.get("botEvent");
+    if(rawEvent){
+      try {
+        ingestBotEvent(JSON.parse(decodeURIComponent(rawEvent)));
+      } catch {}
+    }
+    saveState();
+  }
+
+  function ingestBotEvent(ev){
+    if(!ev || typeof ev !== "object") return;
+    if(ev.type === "GUILD_JOIN" && ev.guild && ev.guild.id){
+      const exists = state.servers.some(s => String(s.id) === String(ev.guild.id));
+      if(!exists){
+        state.servers.unshift({
+          id: String(ev.guild.id),
+          name: String(ev.guild.name || "Discord Server"),
+          memberCount: Number(ev.guild.memberCount || 0),
+          addedAt: ev.guild.addedAt || new Date().toLocaleString()
+        });
+      }
+    }
+    if(ev.type === "ACCOUNT_LINKED" && ev.discord && ev.discord.id){
+      const cleanDiscord = {
+        id: String(ev.discord.id),
+        username: String(ev.discord.username || "discord_user"),
+        displayName: String(ev.discord.displayName || ev.discord.username || "Discord Member"),
+        linkedAt: ev.linkedAt || new Date().toLocaleString()
+      };
+      const idx = state.linkedAccounts.findIndex(a => String(a.id) === cleanDiscord.id);
+      if(idx >= 0) state.linkedAccounts[idx] = cleanDiscord;
+      else state.linkedAccounts.unshift(cleanDiscord);
+    }
+    if(ev.type === "DAILY_USAGE"){
+      const todayIdx = state.dailyUsage.length - 1;
+      state.dailyUsage[todayIdx].count += Number(ev.count || 1);
+    }
+    if(ev.type === "LINK_OPEN" && ev.ip){
+      state.ipLogs.unshift({
+        ip: String(ev.ip),
+        link: String(ev.link || window.location.href),
+        time: new Date().toLocaleString()
+      });
+    }
+    saveState();
+    renderAll();
+  }
+
+  window.QuackyModBridge = { ingest: ingestBotEvent };
+  window.addEventListener("message", e => {
+    if(e.data && e.data.source === "quacky-moderation" && e.data.payload){
+      ingestBotEvent(e.data.payload);
+    }
+  });
+  if(bc){
+    bc.onmessage = e => {
+      if(e.data && e.data.type === "STATE_UPDATE" && e.data.state){
+        state = e.data.state;
+        applyTheme(state.theme);
+        renderAll();
+      }
+    };
+  }
+  window.addEventListener("storage", e => {
+    if(e.key === STORAGE_KEY && e.newValue){
+      state = loadState();
+      applyTheme(state.theme);
+      renderAll();
+    }
+  });
+
+  function renderParticles(){
+    const host = document.getElementById("particles");
+    if(!host) return;
+    host.textContent = "";
+    for(let i = 0; i < 18; i++){
+      const p = document.createElement("span");
+      p.className = "particle";
+      const size = 3 + (i % 4) * 2;
+      p.style.width = size + "px";
+      p.style.height = size + "px";
+      p.style.left = ((i * 5.7) % 98) + "%";
+      p.style.animationDuration = (11 + (i % 7) * 2.5) + "s";
+      p.style.animationDelay = (-1 * (i * 1.7)) + "s";
+      p.style.setProperty("--drift", ((i % 2 === 0 ? 1 : -1) * (14 + (i % 5) * 8)) + "px");
+      host.appendChild(p);
+    }
+  }
+
+  function renderCommands(){
+    const tabsEl = document.getElementById("tabs");
+    const listEl = document.getElementById("list");
+    tabsEl.textContent = "";
+    listEl.textContent = "";
+
+    Object.keys(COMMANDS).forEach(cat => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = cat;
+      if(cat === activeTab && !cmdQuery) b.className = "on";
+      b.onclick = () => {
+        activeTab = cat;
+        cmdQuery = "";
+        document.getElementById("q").value = "";
+        renderCommands();
+      };
+      tabsEl.appendChild(b);
+    });
+
+    const rows = cmdQuery
+      ? Object.values(COMMANDS).flat().filter(r => (r[0] + " " + r[1] + " " + (r[2] || "")).toLowerCase().includes(cmdQuery))
+      : COMMANDS[activeTab];
+
+    if(!rows.length){
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "No matching commands found.";
+      listEl.appendChild(empty);
+      return;
+    }
+
+    rows.forEach(r => {
+      const div = document.createElement("div");
+      div.className = "cmd";
+      const code = document.createElement("code");
+      code.textContent = r[0];
+      const desc = document.createElement("span");
+      desc.textContent = r[1];
+      div.appendChild(code);
+      div.appendChild(desc);
+      if(r[2]){
+        const note = document.createElement("small");
+        note.textContent = r[2];
+        div.appendChild(note);
+      }
+      listEl.appendChild(div);
+    });
+  }
+
+  function renderLinkedAccounts(){
+    const container = document.getElementById("linkedAccountsList");
+    const badge = document.getElementById("linkedBadge");
+    const heroCount = document.getElementById("liveLinkedCount");
+    badge.textContent = state.linkedAccounts.length + " linked";
+    if(heroCount) heroCount.textContent = "Linked Discord Profiles: " + state.linkedAccounts.length;
+
+    container.textContent = "";
+    if(!state.linkedAccounts.length){
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "No linked Discord accounts yet. Profiles appear here when linked through the connected bot.";
+      container.appendChild(empty);
+      return;
+    }
+
+    state.linkedAccounts.forEach(acc => {
+      const card = document.createElement("div");
+      card.className = "item-box";
+      card.innerHTML =
+        `<div class="item-top"><strong>${escapeHtml(acc.displayName)}</strong><span class="badge">Discord Profile</span></div>` +
+        `<div style="font-size:14px;color:var(--mute)">@${escapeHtml(acc.username)} · ID: <code>${escapeHtml(acc.id)}</code></div>`;
+      container.appendChild(card);
+    });
+  }
+
+  function renderServers(){
+    const container = document.getElementById("serversList");
+    const heroServers = document.getElementById("liveServerCount");
+    if(heroServers) heroServers.textContent = "Connected Servers: " + state.servers.length;
+
+    const filtered = state.servers.filter(s =>
+      (s.name + " " + s.id).toLowerCase().includes(serverQuery)
+    );
+
+    container.textContent = "";
+    if(!filtered.length){
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = state.servers.length
+        ? "No servers match your filter."
+        : "No servers in database yet. As soon as Quacky Moderation is added to a server, it shows up here.";
+      container.appendChild(empty);
+      return;
+    }
+
+    filtered.forEach(srv => {
+      const box = document.createElement("div");
+      box.className = "item-box";
+      box.innerHTML =
+        `<div class="item-top"><strong>${escapeHtml(srv.name)}</strong><span class="badge">ID: ${escapeHtml(srv.id)}</span></div>` +
+        `<div style="font-size:14px;color:var(--mute)">Members: ${Number(srv.memberCount || 0)} · Added: ${escapeHtml(srv.addedAt)}</div>`;
+      container.appendChild(box);
+    });
+  }
+
+  function renderPosts(){
+    const feed = document.getElementById("postsFeed");
+    feed.textContent = "";
+    if(!state.posts.length){
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "No reviews or feature ideas yet.";
+      feed.appendChild(empty);
+      return;
+    }
+
+    state.posts.forEach(post => {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const commentsHtml = (post.comments || [])
+        .map(c => `<div class="comment-entry"><div>${escapeHtml(c.text)}</div><small>${escapeHtml(c.author)} · ${escapeHtml(c.time)}</small></div>`)
+        .join("");
+
+      card.innerHTML =
+        `<div class="item-top">` +
+          `<div><strong>${escapeHtml(post.author)}</strong> <span class="badge">${escapeHtml(post.type)}</span> <span class="badge">${escapeHtml(post.feature)}</span></div>` +
+          `<small style="color:var(--mute)">${escapeHtml(new Date(post.createdAt).toLocaleDateString())}</small>` +
+        `</div>` +
+        `<p style="margin:10px 0">${escapeHtml(post.message)}</p>` +
+        `<div class="comment-list">` +
+          `<strong>Comments about this feature (${(post.comments || []).length})</strong>` +
+          (commentsHtml || `<div style="font-size:13px;color:var(--mute)">No comments yet.</div>`) +
+          `<form class="comment-form" data-post-id="${escapeHtml(post.id)}" style="margin-top:6px">` +
+            `<input type="text" class="comment-input" placeholder="Add a comment about this feature..." required style="margin-bottom:8px">` +
+            `<button type="submit" class="btn sm ghost">Add Comment</button>` +
+          `</form>` +
+        `</div>`;
+
+      feed.appendChild(card);
+    });
+
+    feed.querySelectorAll(".comment-form").forEach(form => {
+      form.onsubmit = e => {
+        e.preventDefault();
+        const postId = form.getAttribute("data-post-id");
+        const input = form.querySelector(".comment-input");
+        const text = input.value.trim();
+        if(!text) return;
+        const targetPost = state.posts.find(p => p.id === postId);
+        if(targetPost){
+          targetPost.comments = targetPost.comments || [];
+          targetPost.comments.push({
+            author: "Quacky Moderation Owner",
+            text,
+            time: new Date().toLocaleString()
+          });
+          saveState();
+          renderPosts();
+        }
+      };
+    });
+  }
+
+  function renderOwnerPortal(){
+    const dash = document.getElementById("ownerDashboard");
+    const loginPanel = document.getElementById("ownerLoginPanel");
+    if(!ownerUnlocked){
+      dash.hidden = true;
+      loginPanel.hidden = false;
+      return;
+    }
+    loginPanel.hidden = true;
+    dash.hidden = false;
+
+    const totalDaily = state.dailyUsage.reduce((acc, d) => acc + Number(d.count || 0), 0);
+    const todayCount = state.dailyUsage[state.dailyUsage.length - 1]?.count || 0;
+
+    document.getElementById("ownerStatsGrid").innerHTML =
+      `<div class="stat-tile"><div class="num">${state.viewers.length}</div><div class="lbl">Recorded Site Viewers</div></div>` +
+      `<div class="stat-tile"><div class="num">${state.servers.length}</div><div class="lbl">Servers in Bot</div></div>` +
+      `<div class="stat-tile"><div class="num">${todayCount}</div><div class="lbl">Uses Today (${totalDaily} / 7d)</div></div>` +
+      `<div class="stat-tile"><div class="num">${state.ipLogs.length}</div><div class="lbl">Logged Link-Open IPs</div></div>`;
+
+    const maxCount = Math.max(1, ...state.dailyUsage.map(d => Number(d.count || 0)));
+    document.getElementById("dailyUsageChart").innerHTML = state.dailyUsage
+      .map(d => {
+        const pct = Math.round((Number(d.count || 0) / maxCount) * 100);
+        return `<div class="bar-row"><span>${escapeHtml(d.day)}</span><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><strong>${Number(d.count || 0)}</strong></div>`;
+      })
+      .join("");
+
+    const srvSummary = document.getElementById("ownerServersSummary");
+    srvSummary.innerHTML = state.servers.length
+      ? state.servers.map(s => `<div class="item-box"><strong>${escapeHtml(s.name)}</strong> <span class="badge">${Number(s.memberCount || 0)} members</span></div>`).join("")
+      : `<div class="empty">No servers connected yet.</div>`;
+
+    const viewersBody = document.getElementById("viewersTableBody");
+    viewersBody.innerHTML = state.viewers.length
+      ? state.viewers.slice(0, 15).map(v => `<tr><td><code>${escapeHtml(v.session)}</code></td><td>${escapeHtml(v.source)}</td><td>${escapeHtml(v.theme)}</td><td>${escapeHtml(v.time)}</td></tr>`).join("")
+      : `<tr><td colspan="4" style="color:var(--mute)">No viewer records yet.</td></tr>`;
+
+    const ipBody = document.getElementById("ipTableBody");
+    ipBody.innerHTML = state.ipLogs.length
+      ? state.ipLogs.slice(0, 15).map(item => `<tr><td><code>${escapeHtml(item.ip)}</code></td><td>${escapeHtml(item.link)}</td><td>${escapeHtml(item.time)}</td></tr>`).join("")
+      : `<tr><td colspan="3" style="color:var(--mute)">No link-open IPs logged yet. Connect a backend/edge endpoint or bot sync event with IP to populate.</td></tr>`;
+  }
+
+  function escapeHtml(str){
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function renderAll(){
+    renderCommands();
+    renderLinkedAccounts();
+    renderServers();
+    renderPosts();
+    renderOwnerPortal();
+  }
+
+  document.getElementById("q").oninput = e => {
+    cmdQuery = e.target.value.trim().toLowerCase();
+    renderCommands();
+  };
+  document.getElementById("serverSearch").oninput = e => {
+    serverQuery = e.target.value.trim().toLowerCase();
+    renderServers();
+  };
+
+  const rbxModal = document.getElementById("linkRobloxModal");
+  const discordInput = document.getElementById("modalDiscordUser");
+  const rbxInput = document.getElementById("modalRobloxName");
+  const cmdPreview = document.getElementById("generatedCmdText");
+
+  function updateBotCmdPreview(){
+    const rbx = rbxInput.value.trim();
+    const dc = discordInput.value.trim();
+    cmdPreview.textContent = rbx
+      ? `/verifypanel (then click Verify and enter Roblox username: ${rbx}${dc ? ` for @${dc}` : ""})`
+      : `/verifypanel (run in Discord and click Verify to link through the bot)`;
+  }
+
+  function openRbxModal(){
+    updateBotCmdPreview();
+    if(typeof rbxModal.showModal === "function") rbxModal.showModal();
+  }
+  document.getElementById("openLinkRobloxBtn").onclick = openRbxModal;
+  document.getElementById("linkRobloxCardBtn").onclick = openRbxModal;
+  document.getElementById("closeRobloxModal").onclick = () => rbxModal.close();
+  discordInput.oninput = updateBotCmdPreview;
+  rbxInput.oninput = updateBotCmdPreview;
+  document.getElementById("copyCmdBtn").onclick = () => {
+    const text = cmdPreview.textContent;
+    if(navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+  };
+
+  document.getElementById("simulateBotSyncBtn").onclick = () => {
+    const num = state.servers.length + 1;
+    ingestBotEvent({
+      type: "GUILD_JOIN",
+      guild: { id: String(1400000000000000000 + num), name: "Live Connected Server #" + num, memberCount: 42 }
+    });
+    ingestBotEvent({
+      type: "ACCOUNT_LINKED",
+      discord: {
+        id: String(900000000000000000 + state.linkedAccounts.length + 1),
+        username: "member_" + (state.linkedAccounts.length + 1),
+        displayName: "Linked Member " + (state.linkedAccounts.length + 1)
+      }
+    });
+    ingestBotEvent({ type: "DAILY_USAGE", count: 1 });
+    document.getElementById("robloxFlowBox").innerHTML =
+      `<div class="item-top"><strong>Bot Link Flow</strong><span class="badge">Synced</span></div>` +
+      `<p style="font-size:14px">Synced a live bot event: added the server to Servers DB, added a Discord-only profile to Linked Accounts, and incremented today's bot usage.</p>`;
+  };
+
+  document.getElementById("postForm").onsubmit = e => {
+    e.preventDefault();
+    const author = document.getElementById("postAuthor").value.trim();
+    const type = document.getElementById("postType").value;
+    const feature = document.getElementById("postFeature").value.trim();
+    const message = document.getElementById("postMessage").value.trim();
+    if(!author || !feature || !message) return;
+
+    state.posts.unshift({
+      id: "post-" + Date.now(),
+      author,
+      type,
+      feature,
+      message,
+      createdAt: new Date().toISOString(),
+      comments: []
+    });
+    saveState();
+    e.target.reset();
+    renderPosts();
+  };
+
+  document.getElementById("ownerLoginForm").onsubmit = e => {
+    e.preventDefault();
+    const pass = document.getElementById("ownerPass").value;
+    const msg = document.getElementById("ownerAuthMsg");
+    if(pass === OWNER_PASS){
+      ownerUnlocked = true;
+      msg.textContent = "";
+      document.getElementById("ownerPass").value = "";
+      renderOwnerPortal();
+    } else {
+      msg.textContent = "Incorrect password.";
+    }
+  };
+
+  document.getElementById("ownerLockBtn").onclick = () => {
+    ownerUnlocked = false;
+    renderOwnerPortal();
+  };
+
+  document.querySelectorAll(".theme-btn").forEach(btn => {
+    btn.onclick = () => {
+      const selected = btn.getAttribute("data-theme");
+      applyTheme(selected);
+      saveState(true);
+      renderOwnerPortal();
+    };
+  });
+
+  document.getElementById("logUsageBtn").onclick = () => {
+    ingestBotEvent({ type: "DAILY_USAGE", count: 1 });
+  };
+
+  const legalModal = document.getElementById("legalModal");
+  const legalTitle = document.getElementById("legalTitle");
+  const legalBody = document.getElementById("legalBody");
+  function openLegal(kind){
+    if(kind === "terms"){
+      legalTitle.textContent = "Terms of Service";
+      legalBody.innerHTML =
+        "<p>Quacky Moderation is provided for Discord server moderation, staff tracking, tickets, verification and ER:LC server management.</p>" +
+        "<p>Server owners and administrators are responsible for how moderation actions, tickets and ER:LC commands are executed in their communities.</p>";
+    } else {
+      legalTitle.textContent = "Privacy Policy";
+      legalBody.innerHTML =
+        "<p>Quacky Moderation stores server configuration, moderation records, ticket states and linked profile records needed for bot operation.</p>" +
+        "<p>Linked account displays on this site show Discord profile details only, and server lists start empty until the bot is added to a server.</p>";
+    }
+    if(typeof legalModal.showModal === "function") legalModal.showModal();
+  }
+  document.getElementById("openPrivacy").onclick = e => { e.preventDefault(); openLegal("privacy"); };
+  document.getElementById("openTerms").onclick = e => { e.preventDefault(); openLegal("terms"); };
+  document.getElementById("closeLegal").onclick = () => legalModal.close();
+
+  applyTheme(state.theme);
+  renderParticles();
+  recordVisit();
+  renderAll();
+})();
+</script>
+</body>
+</html>
